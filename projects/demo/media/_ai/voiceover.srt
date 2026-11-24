@@ -1,0 +1,12 @@
+1
+00:00:00,000 --> 00:00:04,400
+This weekend we stayed at a cozy cabin in Littleton, New Hampshire.
+
+2
+00:00:04,400 --> 00:00:07,040
+The view from the deck was unreal.
+
+3
+00:00:07,040 --> 00:00:09,040
+Highly recommend.
+

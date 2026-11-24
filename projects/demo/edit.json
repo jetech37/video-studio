@@ -1,0 +1,17 @@
+{
+  "format": {"width": 1080, "height": 1920, "fps": 30},
+  "video": [
+    {"src": "media/cabin.png", "duration": 3, "kenburns": true, "fade_in": 0.5},
+    {"src": "media/IMG_1001.mp4", "in": 1, "out": 5, "volume": 0, "transition": "fade", "transition_duration": 0.5},
+    {"src": "media/IMG_1002.mp4", "in": 0, "out": 6, "speed": 2, "fit": "fit", "transition": "slideup", "transition_duration": 0.4, "filter": "eq=saturation=1.4", "fade_out": 0.5}
+  ],
+  "audio": [
+    {"src": "media/voiceover.wav", "start": 0.3, "volume": 1.0},
+    {"src": "media/music.mp3", "start": 0, "volume": 0.25, "fade_in": 1, "fade_out": 1.5}
+  ],
+  "text": [
+    {"text": "Littleton\nGetaway", "start": 0, "end": 2.5, "pos": "top", "size": 110}
+  ],
+  "captions": {"srt": "media/_ai/voiceover.srt", "offset": 0.3, "size": 16},
+  "notes": "test edit"
+}

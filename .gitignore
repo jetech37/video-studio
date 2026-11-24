@@ -1,0 +1,9 @@
+﻿projects/*/media/*
+!projects/*/media/_ai/
+projects/*/media/_ai/*
+!projects/*/media/_ai/*.srt
+!projects/*/media/_ai/index.md
+projects/*/renders/
+*.jpg
+*.png
+__pycache__/
