@@ -1,12 +1,7 @@
-# 🎬 Video Studio — how to use it
+# 🎬 Video Studio: how to use it
 
-**Open it:** on your computer, open Chrome or Edge and go to **http://z13:8765**
-(if that doesn't load, try **http://192.168.0.63:8765**). Bookmark it!
-
-**If it says "Video Studio is off":** click **🔔 Ask Jet to turn it on**. Jet's computer pops
-up a question; once he says yes, your page opens by itself.
-
-**First time:** type the 4-digit PIN Jet gives you. It remembers you after that.
+**Open it:** double-click **Video Studio** on your desktop. A page opens in your browser.
+(The first start takes a few seconds.)
 
 ## Making a video
 1. Click **+ New video** and give it a name (like "Cabin weekend").
@@ -21,8 +16,11 @@ up a question; once he says yes, your page opens by itself.
    - "Cut the shaky part at 0:08" (use the times you see on the video)
    - "Music quieter" · "Captions bigger" · "Make it shorter"
    - "Go back to the version before"
-6. When you love it: **"Looks great — make the final version."** A **⬇ Download** button
+6. When you love it, say **"Looks great, make the final version."** A **⬇ Download** button
    appears under the video. That file is ready to post or text.
 
 The buttons under the chat box are quick ideas you can click instead of typing.
 Your videos stay saved. Pick one from the list at the top to keep working on it later.
+Your raw files and videos are in **Videos › video-studio › projects** on your computer.
+
+**Getting new features:** double-click **Update Video Studio** on the desktop now and then.

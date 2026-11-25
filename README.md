@@ -17,6 +17,20 @@ Like vibe-coding, but for video: you bring raw files, then talk until the video 
    - "go back to the version before"
 6. "Looks good, render final" → full-quality MP4 in `projects/<name>/renders/`.
 
+## Installing on another PC (e.g. Kim's)
+1. Copy `install.ps1` to that PC (USB stick, email, shared folder).
+2. Right-click it, choose **Run with PowerShell**, and click Yes on any Windows prompts.
+   - It installs Git, uv, ffmpeg, Buzz and Claude Code.
+   - It downloads this repo (private: github.com/jetech37/video-studio) into `Videos\video-studio`.
+     Sign in to GitHub when asked.
+   - It adds desktop icons: **Video Studio** and **Update Video Studio**.
+   - It finishes with the Claude sign-in. Use that person's own Claude account.
+3. Double-click **Video Studio**. It runs entirely on that PC (localhost only, no PIN), and
+   that PC's projects stay on it.
+
+To ship an improvement: change it on any PC, commit and `git push`, then click
+**Update Video Studio** on the other PC.
+
 ## What's under the hood
 - `projects/<name>/edit.json` — the edit, as text (like source code). Versioned with git.
 - `tools/vid.py` — new / ingest / render / check (ffmpeg).
