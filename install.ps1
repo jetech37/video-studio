@@ -1,9 +1,9 @@
-# Video Studio installer for a family PC.
+﻿# Video Studio installer for a family PC.
 # Right-click this file > "Run with PowerShell". Safe to run again (it updates instead).
 # Installs: Git, uv (Python), ffmpeg, Buzz (speech-to-text), Claude Code.
 # Then downloads the Video Studio from GitHub and puts a "Video Studio" icon on the desktop.
 $ErrorActionPreference = "Continue"
-$repo = "https://github.com/jchoxha/video-studio.git"
+$repo = "https://github.com/jetech37/video-studio.git"
 $dest = Join-Path ([Environment]::GetFolderPath("MyVideos")) "video-studio"
 function Say($m, $c = "Cyan") { Write-Host "`n$m" -ForegroundColor $c }
 
