@@ -7,3 +7,5 @@ projects/*/renders/
 *.jpg
 *.png
 __pycache__/
+web/config.json
+*.part

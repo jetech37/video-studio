@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Studio</title>
+<style>
+  :root { --bg:#f6f3ee; --card:#fff; --ink:#2b2622; --soft:#7a716a; --accent:#d9603b; --accent2:#f4e1d8; --line:#e6dfd7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 17px/1.45 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  button { font:inherit; cursor:pointer; border:0; border-radius:12px; padding:10px 18px; background:var(--accent); color:#fff; font-weight:600; }
+  button.ghost { background:var(--accent2); color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  input, textarea { font:inherit; border:1px solid var(--line); border-radius:12px; padding:10px 14px; background:#fff; color:var(--ink); }
+  .hidden { display:none !important; }
+  /* login */
+  #login { min-height:100vh; display:grid; place-items:center; }
+  #login .card { background:var(--card); padding:36px; border-radius:20px; box-shadow:0 6px 30px #0001; text-align:center; width:min(360px,92vw); }
+  #login input { width:100%; text-align:center; font-size:28px; letter-spacing:10px; margin:16px 0; }
+  /* app */
+  header { display:flex; align-items:center; gap:14px; padding:14px 22px; background:var(--card); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:20px; margin:0 12px 0 0; }
+  header select { font:inherit; padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:#fff; max-width:260px; }
+  main { display:grid; grid-template-columns: minmax(300px, 440px) 1fr; gap:20px; padding:20px; max-width:1300px; margin:auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border-radius:18px; padding:18px; box-shadow:0 2px 14px #0000000d; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:.06em; color:var(--soft); margin:0 0 10px; }
+  video { width:100%; max-height:62vh; background:#111; border-radius:12px; display:block; }
+  .empty { color:var(--soft); text-align:center; padding:40px 10px; }
+  #versions { margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; }
+  #versions a { font-size:14px; color:var(--accent); background:var(--accent2); padding:5px 10px; border-radius:8px; text-decoration:none; }
+  #drop { border:2px dashed var(--line); border-radius:14px; padding:18px; text-align:center; color:var(--soft); margin-top:16px; transition:.15s; }
+  #drop.over { border-color:var(--accent); background:var(--accent2); color:var(--accent); }
+  #files { font-size:14px; color:var(--soft); margin-top:8px; }
+  .prog { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin-top:6px; }
+  .prog div { height:100%; background:var(--accent); width:0; transition:width .2s; }
+  /* chat */
+  #chatcard { display:flex; flex-direction:column; height:calc(100vh - 120px); min-height:480px; }
+  #log { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:4px; }
+  .msg { max-width:85%; padding:10px 14px; border-radius:16px; white-space:pre-wrap; }
+  .me { align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:4px; }
+  .ai { align-self:flex-start; background:#f1ece6; border-bottom-left-radius:4px; }
+  .msg .att { font-size:13px; opacity:.85; margin-top:4px; }
+  .status { align-self:flex-start; color:var(--soft); font-size:15px; display:flex; gap:8px; align-items:center; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); animation:p 1s infinite alternate; }
+  @keyframes p { to { opacity:.2; } }
+  #composer { display:flex; gap:10px; margin-top:12px; }
+  #composer textarea { flex:1; resize:none; height:64px; }
+  .hint { color:var(--soft); font-size:14px; margin:6px 2px 0; }
+  .ideas { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .ideas button { font-size:13px; padding:6px 10px; font-weight:500; }
+</style>
+</head>
+<body>
+
+<div id="off" class="hidden" style="min-height:100vh;display:grid;place-items:center">
+  <div class="card" style="text-align:center;width:min(420px,92vw);padding:36px">
+    <div style="font-size:44px">😴</div>
+    <h1 style="margin:6px 0">Video Studio is off</h1>
+    <p id="offmsg" style="color:var(--soft)">Jet's computer can turn it on for you.</p>
+    <button id="knock" style="width:100%">🔔 Ask Jet to turn it on</button>
+  </div>
+</div>
+
+<div id="login" class="hidden">
+  <div class="card">
+    <div style="font-size:44px">🎬</div>
+    <h1 style="margin:6px 0">Video Studio</h1>
+    <div style="color:var(--soft)">Enter the 4-digit PIN</div>
+    <input id="pin" inputmode="numeric" maxlength="8" autofocus>
+    <button id="pinbtn" style="width:100%">Open</button>
+    <div id="pinerr" style="color:#c0392b;margin-top:10px"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <h1>🎬 Video Studio</h1>
+    <select id="projsel"></select>
+    <button class="ghost" id="newbtn">+ New video</button>
+  </header>
+  <main>
+    <section>
+      <div class="card">
+        <h2>Your video</h2>
+        <div id="player"><div class="empty">No preview yet.<br>Add your clips below, then tell the editor what you want →</div></div>
+        <div id="versions"></div>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <h2>Your files</h2>
+        <div id="drop">Drag clips, photos, voice recordings or music here<br>
+          <button class="ghost" style="margin-top:10px" onclick="document.getElementById('picker').click()">Choose files</button>
+          <input type="file" id="picker" multiple class="hidden">
+        </div>
+        <div id="uploads"></div>
+        <div id="files"></div>
+      </div>
+    </section>
+    <section class="card" id="chatcard">
+      <h2>Talk to your editor</h2>
+      <div id="log"></div>
+      <div id="composer">
+        <textarea id="text" placeholder="e.g. Make a 30 second reel with my voiceover, captions and calm music"></textarea>
+        <button id="send">Send</button>
+      </div>
+      <div class="ideas" id="ideas"></div>
+      <div class="hint">Tip: refer to moments by time, like "cut the part at 0:12".</div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let project = null, since = 0, polling = null, lastRenderKey = "";
+const IDEAS = ["Make it shorter", "Music quieter", "Bigger captions", "Use a different song section",
+               "Warmer colors", "Go back to the previous version", "Looks great — make the final version"];
+
+async function api(path, opts={}) {
+  const r = await fetch(path, opts);
+  if (r.status === 401) { showLogin(); throw new Error("login"); }
+  if (r.status === 503) { showOff(); throw new Error("off"); }
+  return r.json();
+}
+function showLogin() { $("app").classList.add("hidden"); $("off").classList.add("hidden"); $("login").classList.remove("hidden"); $("pin").focus(); }
+let offTimer = null;
+function showOff(asking) {
+  $("app").classList.add("hidden"); $("login").classList.add("hidden"); $("off").classList.remove("hidden");
+  if (asking) { $("offmsg").textContent = "Asked! Waiting for Jet to say yes…"; $("knock").disabled = true; }
+  clearInterval(offTimer);
+  offTimer = setInterval(async () => {
+    const d = await (await fetch("/api/me")).json();
+    if (d.on) { clearInterval(offTimer); $("off").classList.add("hidden"); boot(); }
+    else if (!d.asking && $("knock").disabled) { $("offmsg").textContent = "No answer yet — you can ask again in a minute."; $("knock").disabled = false; }
+  }, 3000);
+}
+$("knock").onclick = async () => {
+  $("knock").disabled = true; $("offmsg").textContent = "Asked! Waiting for Jet to say yes…";
+  await fetch("/api/knock", {method: "POST"});
+};
+
+$("pinbtn").onclick = async () => {
+  const r = await fetch("/api/login", {method:"POST", body: JSON.stringify({pin: $("pin").value})});
+  if (r.ok) { $("login").classList.add("hidden"); start(); } else { $("pinerr").textContent = "That PIN didn't work"; }
+};
+$("pin").onkeydown = e => { if (e.key === "Enter") $("pinbtn").click(); };
+
+async function start() {
+  $("app").classList.remove("hidden");
+  const ps = await api("/api/projects");
+  if (!ps.length) return newProject(true);
+  fillProjects(ps, localStorage.project && ps.includes(localStorage.project) ? localStorage.project : ps[0]);
+}
+function fillProjects(ps, pick) {
+  $("projsel").innerHTML = ps.map(p => `<option>${p}</option>`).join("");
+  $("projsel").value = pick; openProject(pick);
+}
+$("projsel").onchange = e => openProject(e.target.value);
+$("newbtn").onclick = () => newProject(false);
+async function newProject(first) {
+  const name = prompt(first ? "Let's start your first video! What should we call it?" : "Name for the new video:", "");
+  if (!name) return;
+  const clean = name.replace(/[^A-Za-z0-9 _-]/g, "").trim().slice(0, 60);
+  if (!clean) return alert("Please use letters and numbers");
+  const r = await api("/api/projects", {method:"POST", body: JSON.stringify({name: clean})});
+  fillProjects(await api("/api/projects"), r.name);
+}
+
+async function openProject(name) {
+  project = name; localStorage.project = name; since = 0; lastRenderKey = "";
+  const d = await api("/api/project?name=" + encodeURIComponent(name));
+  $("log").innerHTML = "";
+  if (!d.messages.length) addMsg("ai", "Hi! Drop your clips, photos, voice recordings and music on the left, then tell me what kind of video you want. I'll make a preview you can watch right here.");
+  d.messages.forEach(m => addMsg(m.role === "user" ? "me" : "ai", m.text, m.files));
+  showFiles(d.media); showRenders(d.renders);
+  $("ideas").innerHTML = IDEAS.map(i => `<button class="ghost">${i}</button>`).join("");
+  [...$("ideas").children].forEach(b => b.onclick = () => { $("text").value = b.textContent; $("text").focus(); });
+  if (d.running) { busy(true); poll(); } else busy(false);
+}
+function addMsg(who, text, files) {
+  const el = document.createElement("div");
+  el.className = "msg " + who; el.textContent = text;
+  if (files && files.length) { const a = document.createElement("div"); a.className = "att"; a.textContent = "📎 " + files.join(", "); el.appendChild(a); }
+  $("log").appendChild(el); $("log").scrollTop = 1e9; return el;
+}
+let statusEl = null;
+function setStatus(t) {
+  if (!statusEl) { statusEl = document.createElement("div"); statusEl.className = "status"; }
+  statusEl.innerHTML = `<span class="dot"></span><span></span>`; statusEl.lastChild.textContent = t + "…";
+  $("log").appendChild(statusEl); $("log").scrollTop = 1e9;
+}
+function clearStatus() { if (statusEl) statusEl.remove(); statusEl = null; }
+function busy(b) { $("send").disabled = b; $("send").textContent = b ? "Working…" : "Send"; if (b) setStatus("thinking"); else clearStatus(); }
+
+function showFiles(media) {
+  $("files").textContent = media.length ? "In this video: " + media.join(", ") : "";
+}
+function showRenders(renders) {
+  if (!renders.length) return;
+  const key = renders.map(r => r.name + r.mtime).join();
+  if (key === lastRenderKey) return; lastRenderKey = key;
+  const latest = renders[0];
+  const src = `/files/${encodeURIComponent(project)}/renders/${latest.name}?v=${latest.mtime}`;
+  const label = latest.name.startsWith("final") ? "Final version ✨" : "Preview";
+  $("player").innerHTML = `<video controls playsinline src="${src}"></video><div class="hint">${label}</div>`;
+  $("versions").innerHTML = renders.filter(r => r.name.startsWith("final")).map(r =>
+    `<a href="/files/${encodeURIComponent(project)}/renders/${r.name}" download>⬇ Download ${r.name.replace("final_","final ").replace(".mp4","")}</a>`).join("");
+}
+
+$("send").onclick = send;
+$("text").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } };
+async function send() {
+  const text = $("text").value.trim(); if (!text || $("send").disabled) return;
+  if (uploading) return alert("Please wait for your files to finish uploading");
+  addMsg("me", text); $("text").value = "";
+  const r = await api("/api/chat", {method:"POST", body: JSON.stringify({name: project, text})});
+  if (r.error) { addMsg("ai", r.error); return; }
+  since = 0; busy(true); poll();
+}
+function poll() {
+  clearTimeout(polling);
+  polling = setTimeout(async () => {
+    const d = await api(`/api/events?name=${encodeURIComponent(project)}&since=${since}`);
+    since = d.next;
+    for (const ev of d.events) {
+      if (ev.kind === "status") setStatus(ev.text);
+      if (ev.kind === "text") { clearStatus(); addMsg("ai", ev.text); setStatus("still working"); }
+    }
+    const p = await api("/api/project?name=" + encodeURIComponent(project));
+    showRenders(p.renders); showFiles(p.media);
+    if (d.running) poll(); else busy(false);
+  }, 1500);
+}
+
+// uploads
+let uploading = 0;
+const drop = $("drop");
+["dragenter","dragover"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", ev => [...ev.dataTransfer.files].forEach(upload));
+$("picker").onchange = e => { [...e.target.files].forEach(upload); e.target.value = ""; };
+function upload(file) {
+  uploading++;
+  const row = document.createElement("div");
+  row.innerHTML = `<div style="font-size:14px;margin-top:8px"></div><div class="prog"><div></div></div>`;
+  row.firstChild.textContent = file.name; $("uploads").appendChild(row);
+  const x = new XMLHttpRequest();
+  x.open("POST", "/api/upload?name=" + encodeURIComponent(project));
+  x.setRequestHeader("X-Filename", encodeURIComponent(file.name));
+  x.upload.onprogress = e => { row.querySelector(".prog div").style.width = (100 * e.loaded / e.total) + "%"; };
+  x.onload = async () => {
+    uploading--; row.remove();
+    const p = await api("/api/project?name=" + encodeURIComponent(project)); showFiles(p.media);
+    if (!uploading) $("text").placeholder = "Files added! Tell me what kind of video you want.";
+  };
+  x.onerror = () => { uploading--; row.firstChild.textContent = file.name + " — upload failed, try again"; };
+  x.send(file);
+}
+
+async function boot() {
+  const d = await (await fetch("/api/me")).json();
+  if (!d.on) return showOff(d.asking);
+  d.authed ? start() : showLogin();
+}
+boot();
+</script>
+</body>
+</html>
