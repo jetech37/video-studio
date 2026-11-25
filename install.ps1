@@ -24,9 +24,24 @@ if (-not (Test-Path $winget)) {
 }
 
 Say "Step 1 of 4: installing programs (this can take a few minutes; click Yes if Windows asks)..."
-foreach ($id in "Git.Git", "astral-sh.uv", "Gyan.FFmpeg", "ChidiWilliams.Buzz", "Anthropic.ClaudeCode") {
-  Write-Host "  - $id"
-  & $winget install --id $id -e --silent --accept-source-agreements --accept-package-agreements | Out-Null
+function Test-Have($cmd, [string[]]$paths) {
+  if ($cmd -and (Get-Command $cmd -ErrorAction SilentlyContinue)) { return $true }
+  foreach ($p in $paths) { if (Test-Path $p) { return $true } }
+  return $false
+}
+$apps = @(
+  @{ id = "Git.Git"; name = "Git"; have = (Test-Have git @("C:\Program Files\Git\cmd\git.exe")) },
+  @{ id = "astral-sh.uv"; name = "uv (Python)"; have = (Test-Have uv @("$env:USERPROFILE\.local\bin\uv.exe", "$env:LOCALAPPDATA\Microsoft\WinGet\Links\uv.exe")) },
+  @{ id = "Gyan.FFmpeg"; name = "ffmpeg"; have = (Test-Have ffmpeg @("$env:LOCALAPPDATA\Microsoft\WinGet\Links\ffmpeg.exe")) -or
+       [bool](Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Filter "Gyan.FFmpeg*" -ErrorAction SilentlyContinue) },
+  @{ id = "ChidiWilliams.Buzz"; name = "Buzz (big download, can take a while)"; have = (Test-Have $null @("C:\Program Files (x86)\Buzz\Buzz.exe", "C:\Program Files\Buzz\Buzz.exe", "$env:LOCALAPPDATA\Programs\Buzz\Buzz.exe")) },
+  @{ id = "Anthropic.ClaudeCode"; name = "Claude Code"; have = (Test-Have claude @("$env:USERPROFILE\.local\bin\claude.exe", "$env:LOCALAPPDATA\Microsoft\WinGet\Links\claude.exe")) }
+)
+foreach ($a in $apps) {
+  if ($a.have) { Write-Host "  - $($a.name): already installed"; continue }
+  Write-Host "  - $($a.name): installing..."
+  & $winget install --id $a.id -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
+  if ($LASTEXITCODE -ne 0) { Write-Host "    (winget exit code $LASTEXITCODE; continuing)" -ForegroundColor Yellow }
 }
 # pick up the new PATH entries in this window
 $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
