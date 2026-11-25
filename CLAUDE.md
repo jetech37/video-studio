@@ -1,31 +1,34 @@
-# Vibe video editing
+﻿# Vibe video editing
 
-Jet edits videos by talking: he drops raw files (footage, photos, voiceovers, music) into a
-project, then describes what he wants. You are the editor. The edit is **code**:
-`projects/<name>/edit.json`, rendered by `tools/vid.py` (ffmpeg). Jet usually reviews on his
-phone, so always send renders/snapshots with SendUserFile.
+The user edits videos by talking: they drop raw files (footage, photos, voiceovers, music)
+into a project, then describe what they want. You are the editor. The edit is **code**:
+`projects/<name>/edit.json`, rendered by `tools/vid.py` (ffmpeg). In a Claude Code session,
+send renders/snapshots with SendUserFile (the user may be on their phone). Via the web page
+(web/server.py) the page shows renders itself.
 
-Run tools with: `uv run --no-project python C:\Users\jchox\Videos\claude-edit\tools\vid.py <cmd> ...`
+Run tools from this folder with: `uv run --no-project python tools/vid.py <cmd> ...`
+This repo is shared between the family's PCs (git pull to update); each PC's `projects/`
+folder is private to that PC and has its own git history.
 
 ## The loop
-1. **New project**: `vid.py new <name>` → tell Jet to drop files in `projects/<name>/media/`.
-2. **Ingest** (whenever new media arrives): `vid.py ingest <name>` → read
+1. **New project**: `vid.py new <name>` â†’ tell the user to drop files in `projects/<name>/media/`.
+2. **Ingest** (whenever new media arrives): `vid.py ingest <name>` â†’ read
    `media/_ai/index.md` (durations, transcripts with timestamps) and LOOK at each
    `*_sheet.jpg` contact sheet (timestamped frames) and photos before planning. You cannot
-   hear audio — transcripts are your ears; ask Jet about music mood/beats if it matters.
-3. **Propose** a short plan (story order, length, vibe) unless Jet already gave one. Keep it brief.
+   hear audio â€” transcripts are your ears; ask the user about music mood/beats if it matters.
+3. **Propose** a short plan (story order, length, vibe) unless the user already gave one. Keep it brief.
 4. **Edit** `edit.json`, then `vid.py render <name>` (half-res preview, fast).
 5. **Self-check before showing**: `vid.py check renders/preview.mp4` and look at the sheet
    (text readable? captions not covering faces? black frames? right clips?). Use
    `--at T1 T2` for close-ups. Fix obvious issues first.
-6. **Show**: SendUserFile the preview.mp4 (+ the check sheet if useful) with a 1–3 line summary.
-7. **Iterate** on feedback. Commit after each render Jet reacts to:
-   `git -C C:\Users\jchox\Videos\claude-edit add -A; git commit -m "<project>: <change>"`
+6. **Show**: SendUserFile the preview.mp4 (+ the check sheet if useful) with a 1â€“3 line summary.
+7. **Iterate** on feedback. Commit after each render the user reacts to:
+   `git -C projects add -A; git -C projects commit -m "<project>: <change>"`
    so "go back to the version before" = restore edit.json from git.
-8. **Final**: `vid.py render <name> --final` → full-quality `renders/final_<time>.mp4`; send it.
+8. **Final**: `vid.py render <name> --final` â†’ full-quality `renders/final_<time>.mp4`; send it.
 
 Timeline times in feedback ("at 0:12") refer to the render; `renders/timeline.json` maps
-render time → which clip/audio is playing there.
+render time â†’ which clip/audio is playing there.
 
 ## edit.json reference
 ```jsonc
@@ -54,14 +57,13 @@ render time → which clip/audio is playing there.
      "size": 100, "color": "white", "outline": 5, "box": false}
   ],
   "captions": {"srt": "media/_ai/voiceover.srt", "offset": 0.5, "size": 12, "margin": 70},
-  "notes": "decisions + Jet's preferences for this video"
+  "notes": "decisions + the user's preferences for this video"
 }
 ```
 - Captions: `offset` = the voiceover's `start`. Whisper mishears names; fix typos in the .srt
   (it's plain text) before final. Burned captions use the SRT exactly.
 - Video length = sum of clips minus transitions. Match it to the voiceover/music length.
 - Cutting to the voiceover: use transcript timestamps to pick when each clip should change.
-- Background music under speech: ~0.15–0.25 volume; louder (0.6+) when nobody talks.
-- If a feature isn't supported, extend `tools/vid.py` (keep it general), re-test, commit.
-- Shotcut (`C:\Users\jchox\AppData\Local\Programs\Shotcut\shotcut.exe`) can open any render if
-  Jet wants to hand-tweak; `caption.ps1` is a standalone captioner.
+- Background music under speech: ~0.15â€“0.25 volume; louder (0.6+) when nobody talks.
+- If a feature isn't supported, extend `tools/vid.py` (keep it general), re-test, commit to this repo and push so the other PC gets it.
+- Shotcut (if installed) can open any render for hand-tweaks; `caption.ps1` is a standalone captioner.

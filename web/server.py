@@ -21,7 +21,8 @@ CLAUDE = shutil.which("claude") or str(Path.home() / ".local/bin/claude.exe")
 if not CONFIG.exists():
     CONFIG.write_text(json.dumps({"pin": f"{secrets.randbelow(10000):04d}"}, indent=1))
 CFG = json.loads(CONFIG.read_text())
-STATE = {"on": "--on" in sys.argv, "last_knock": 0.0, "asking": False}
+LOCAL = "--local" in sys.argv   # own-PC mode: localhost only, always on, no PIN
+STATE = {"on": "--on" in sys.argv or LOCAL, "last_knock": 0.0, "asking": False}
 SESSIONS = set(CFG.get("sessions", []))  # remembered browser logins
 
 ASK_PS = r"""
@@ -53,7 +54,7 @@ paths or command output unless asked. The page automatically shows the newest
 renders/preview.mp4 and final_*.mp4 after you render, so just say it's ready; do not use
 SendUserFile. When the message says new files were uploaded, run ingest and look at them
 before editing. If something is ambiguous, make a sensible choice and mention it, rather than
-asking lots of questions. Commit edit.json changes with git after each render."""
+asking lots of questions. After each render, save a version: git -C projects add -A; git -C projects commit -m "<what changed>"."""
 
 SAFE = re.compile(r"^[A-Za-z0-9 _\-]{1,60}$")
 
@@ -178,6 +179,8 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def authed(self):
+        if LOCAL and self.client_address[0] in ("127.0.0.1", "::1"):
+            return True
         c = SimpleCookie(self.headers.get("Cookie", ""))
         return "vibe" in c and c["vibe"].value in SESSIONS
 
@@ -338,7 +341,10 @@ class H(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    srv = ThreadingHTTPServer(("0.0.0.0", PORT), H)
+    PROJECTS.mkdir(exist_ok=True)
+    if not (PROJECTS / ".git").exists():
+        subprocess.run(["git", "init", "-q"], cwd=PROJECTS)
+    srv = ThreadingHTTPServer(("127.0.0.1" if LOCAL else "0.0.0.0", PORT), H)
     print(f"Vibe editor on http://localhost:{PORT}  studio {'ON' if STATE['on'] else 'off (doorbell)'}"
           f"  (PIN in {CONFIG})", flush=True)
     srv.serve_forever()

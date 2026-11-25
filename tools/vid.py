@@ -16,7 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECTS = ROOT / "projects"
-BUZZ = r"C:\Program Files (x86)\Buzz\Buzz.exe"
+BUZZ = next((str(p) for p in (Path(r"C:\Program Files (x86)\Buzz\Buzz.exe"), Path(r"C:\Program Files\Buzz\Buzz.exe"),
+                               Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Buzz/Buzz.exe") if p.exists()),
+            r"C:\Program Files (x86)\Buzz\Buzz.exe")
 FONT = r"C:\Windows\Fonts\arialbd.ttf"
 IMG = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".heic"}
 VID = {".mp4", ".mov", ".mkv", ".avi", ".webm", ".m4v", ".3gp"}

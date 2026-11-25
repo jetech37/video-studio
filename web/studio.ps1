@@ -1,11 +1,13 @@
-# Video Studio control. Used by desktop shortcuts and the login item.
+﻿# Video Studio control. Used by desktop shortcuts and the login item.
 #   studio.ps1 on        - turn the studio on (starts the server if needed)
 #   studio.ps1 off       - turn it off (doorbell keeps running so Kim can ask)
 #   studio.ps1 doorbell  - start the server in "off" mode if it isn't running (login item)
-param([ValidateSet("on", "off", "doorbell")][string]$Action = "on")
+#   studio.ps1 local     - own-PC mode: start (localhost only, no PIN) and open the browser
+param([ValidateSet("on", "off", "doorbell", "local")][string]$Action = "on")
 $root = Split-Path $PSScriptRoot
 $url = "http://127.0.0.1:8765"
-$uv = "$env:USERPROFILE\.local\bin\uv.exe"
+$uv = @((Get-Command uv -ErrorAction SilentlyContinue).Source, "$env:USERPROFILE\.local\bin\uv.exe",
+        "$env:LOCALAPPDATA\Microsoft\WinGet\Links\uv.exe") | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 Add-Type -AssemblyName System.Windows.Forms
 
 function Test-Up { try { Invoke-RestMethod "$url/api/me" -TimeoutSec 2 | Out-Null; $true } catch { $false } }
@@ -16,6 +18,10 @@ function Start-Server([string[]]$extra) {
 }
 
 switch ($Action) {
+  "local" {
+    if (-not (Test-Up)) { Start-Server @("--local") }
+    Start-Process "http://localhost:8765"
+  }
   "doorbell" { if (-not (Test-Up)) { Start-Server @() } }
   "on" {
     if (Test-Up) { Invoke-RestMethod "$url/api/power" -Method Post -Body '{"on":true}' | Out-Null }

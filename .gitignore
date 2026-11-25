@@ -1,11 +1,7 @@
-﻿projects/*/media/*
-!projects/*/media/_ai/
-projects/*/media/_ai/*
-!projects/*/media/_ai/*.srt
-!projects/*/media/_ai/index.md
-projects/*/renders/
+﻿# each PC keeps its own projects (own git history inside projects/)
+projects/
+web/config.json
+*.part
 *.jpg
 *.png
 __pycache__/
-web/config.json
-*.part
