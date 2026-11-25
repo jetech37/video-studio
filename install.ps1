@@ -3,6 +3,15 @@
 # Installs: Git, uv (Python), ffmpeg, Buzz (speech-to-text), Claude Code.
 # Then downloads the Video Studio from GitHub and puts a "Video Studio" icon on the desktop.
 $ErrorActionPreference = "Continue"
+# Keep a log on the Desktop and never let the window vanish on an error.
+try { Start-Transcript -Path (Join-Path ([Environment]::GetFolderPath("Desktop")) "video-studio-install-log.txt") -Force | Out-Null } catch {}
+trap {
+  Write-Host "`nSomething went wrong:`n$_" -ForegroundColor Red
+  Write-Host "A log was saved on the Desktop: video-studio-install-log.txt (send it to Jet)."
+  try { Stop-Transcript | Out-Null } catch {}
+  Read-Host "Press Enter to close"; exit 1
+}
+Write-Host "Video Studio installer starting... (PowerShell $($PSVersionTable.PSVersion))" -ForegroundColor Cyan
 $repo = "https://github.com/jetech37/video-studio.git"
 $dest = Join-Path ([Environment]::GetFolderPath("MyVideos")) "video-studio"
 function Say($m, $c = "Cyan") { Write-Host "`n$m" -ForegroundColor $c }
