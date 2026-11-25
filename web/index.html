@@ -178,7 +178,11 @@ async function openProject(name) {
 }
 function addMsg(who, text, files) {
   const el = document.createElement("div");
-  el.className = "msg " + who; el.textContent = text;
+  el.className = "msg " + who;
+  if (who === "ai") {  // light markdown: **bold**, bullet lines
+    const esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    el.innerHTML = esc.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^\s*[-*] /gm, "• ");
+  } else el.textContent = text;
   if (files && files.length) { const a = document.createElement("div"); a.className = "att"; a.textContent = "📎 " + files.join(", "); el.appendChild(a); }
   $("log").appendChild(el); $("log").scrollTop = 1e9; return el;
 }
