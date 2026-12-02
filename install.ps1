@@ -49,7 +49,7 @@ $git = @((Get-Command git -ErrorAction SilentlyContinue).Source, "C:\Program Fil
   Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 if (-not $git) { Say "Git didn't install. Restart the PC and run this again." Red; Read-Host "Press Enter"; exit 1 }
 
-Say "Step 2 of 4: downloading the Video Studio (a GitHub sign-in window may appear: sign in with Jet's GitHub)..."
+Say "Step 2 of 4: downloading the Video Studio ..."
 if (Test-Path "$dest\.git") { & $git -C $dest pull --ff-only }
 else { & $git clone $repo $dest }
 if (-not (Test-Path "$dest\web\server.py")) { Say "Download failed. Check the internet / GitHub sign-in and run again." Red; Read-Host "Press Enter"; exit 1 }
@@ -83,9 +83,10 @@ if ($claude) {
 }
 if ($ok) { Say "Claude is already signed in." Green }
 else {
-  Say "A Claude window will open. Type /login, press Enter, and sign in in the browser with YOUR Claude account.`nWhen it says you're logged in, type /exit and close that window." Yellow
-  Read-Host "Press Enter to open it"
-  Start-Process $ps -WorkingDirectory $dest -ArgumentList "-NoExit", "-Command", "& '$claude'"
+  Say "Now sign in to Claude. A browser page will open: sign in with YOUR Claude account and click Authorize.`nThen come back to this window." Yellow
+  Read-Host "Press Enter to open the sign-in page"
+  & $claude auth login
+  Say "If it said 'Login successful', you're done with this step." Green
 }
 
 Say "All done! Double-click 'Video Studio' on the desktop to start." Green
